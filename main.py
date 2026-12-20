@@ -32,8 +32,14 @@ def main() -> int:
     validate(LINE)
     path = output_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(LINE + "\n", encoding="utf-8")
+    payload = (LINE + "\n").encode("utf-8")
+    with open(path, "wb") as fh:
+        fh.write(payload)
     os.chmod(path, 0o644)
+    if path.read_bytes() != payload:
+        raise IOError("read-back verification failed: bytes differ")
+    if (path.stat().st_mode & 0o777) != 0o644:
+        raise IOError("read-back verification failed: mode is not 0644")
     print(LINE)
     return 0
 
