@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Write the one-line entry for the mom-text bounty."""
+import os
+import sys
+from pathlib import Path
+
+LINE = "Mom: HI DEAR IT'S MOM. WHY IS EVERYONE IN THIS CHAT? PLEASE TELL YOUR AUNT TO STOP SENDING SOUP PHOTOS."
+MAX_CHARS = 120
+
+
+def validate(line: str) -> None:
+    if not line or "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single non-empty line")
+    if len(line) > MAX_CHARS:
+        raise ValueError(f"entry exceeds {MAX_CHARS} characters: {len(line)}")
+
+
+def output_path() -> Path:
+    override = os.environ.get("ENTRY_OUTPUT_DIR")
+    if override:
+        return Path(override) / "entry.txt"
+    if Path("/output").is_dir():
+        return Path("/output/entry.txt")
+    return Path("./output/entry.txt")
+
+
+def main() -> int:
+    validate(LINE)
+    path = output_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(LINE + "\n", encoding="utf-8")
+    os.chmod(path, 0o644)
+    print(LINE)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
